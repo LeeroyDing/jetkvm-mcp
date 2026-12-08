@@ -56,6 +56,8 @@ func dialSignaling(ctx context.Context, baseURL string, cookies []*http.Cookie) 
 	}
 
 	header := http.Header{}
+	// The canonical HTTP(S) base URL is the device origin used by its web UI.
+	header.Set("Origin", baseURL)
 	for _, c := range cookies {
 		header.Add("Cookie", c.Name+"="+c.Value)
 	}
