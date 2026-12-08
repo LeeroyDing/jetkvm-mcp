@@ -21,7 +21,12 @@ import (
 func fakeDeviceSignalingServer(t *testing.T, deviceVersion string, onOffer func(sd string) (answerSD string)) *httptest.Server {
 	t.Helper()
 	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		conn, err := websocket.Accept(w, r, &websocket.AcceptOptions{InsecureSkipVerify: true})
+		if got, want := r.Header.Get("Origin"), "http://"+r.Host; got != want {
+			t.Errorf("signaling Origin = %q, want %q", got, want)
+			http.Error(w, "expected device origin", http.StatusForbidden)
+			return
+		}
+		conn, err := websocket.Accept(w, r, nil)
 		if err != nil {
 			return
 		}
